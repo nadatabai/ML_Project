@@ -57,3 +57,7 @@ def load_model(filename="classifier.joblib"):
     model = joblib.load(filename)
     print(f"Modèle chargé depuis {filename}")
     return model
+
+
+def predict(model, features):
+    return model.predict([features])[0]

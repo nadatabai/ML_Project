@@ -10,6 +10,8 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 PYTHON_BIN = sys.executable
 MAIN_PY = "main.py"
 CODE_FILES = ["model_pipeline.py", "main.py", "pipeline_prefect.py"]
+API_HOST = "0.0.0.0"  # nosec B104
+API_PORT = "8000"
 
 
 def _run(cmd):
@@ -87,6 +89,18 @@ def load_model() -> None:
     logger.info("Modèle chargé.")
 
 
+@task(name="launch-api")
+def launch_api() -> None:
+    logger = get_run_logger()
+    logger.info(f"Lancement de FastAPI sur http://127.0.0.1:{API_PORT}/docs")
+    try:
+        subprocess.run(
+            [PYTHON_BIN, "-m", "uvicorn", "app:app", "--host", API_HOST, "--port", API_PORT]
+        )
+    except KeyboardInterrupt:
+        logger.info("API arrêtée proprement.")
+
+
 # ---------- FLOWS ----------
 @flow(name="code")
 def code_flow():
@@ -114,6 +128,11 @@ def predict_flow():
     load_model()
 
 
+@flow(name="api")
+def api_flow():
+    launch_api()
+
+
 @flow(name="all")
 def all_flow():
     code_flow()
@@ -130,6 +149,7 @@ if __name__ == "__main__":
         "entrainement": train_flow,
         "evaluate": evaluate_flow,
         "predict": predict_flow,
+        "api": api_flow,
     }
     parser = argparse.ArgumentParser()
     parser.add_argument("--flow", choices=flows.keys(), default="all")
