@@ -95,7 +95,16 @@ def launch_api() -> None:
     logger.info(f"Lancement de FastAPI sur http://127.0.0.1:{API_PORT}/docs")
     try:
         subprocess.run(
-            [PYTHON_BIN, "-m", "uvicorn", "app:app", "--host", API_HOST, "--port", API_PORT]
+            [
+                PYTHON_BIN,
+                "-m",
+                "uvicorn",
+                "app:app",
+                "--host",
+                API_HOST,
+                "--port",
+                API_PORT,
+            ]
         )
     except KeyboardInterrupt:
         logger.info("API arrêtée proprement.")
